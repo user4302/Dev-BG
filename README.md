@@ -1,6 +1,7 @@
 # dev-bg
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Version](https://img.shields.io/badge/version-1.0.2-blue.svg)](https://gitlab.com/user4302_Projects/coding/powershell/dev-bg/-/releases)
 
 A lightweight, zero-dependency PowerShell background process manager built specifically to daemonize local web development servers without floating terminal clutter on Windows.
 
@@ -21,7 +22,7 @@ Standard process managers on Windows (like PM2) require compiling to production 
 ## Tech Stack / Built With 🛠️
 
 - **PowerShell 5.1+** - Native Windows automation framework
-- **PowerShell Jobs** - Asynchronous background process management
+- **Persistent Processes** - Background processes survive terminal closure
 - **No external dependencies** - Pure PowerShell implementation
 
 ## Prerequisites
@@ -33,10 +34,21 @@ Standard process managers on Windows (like PM2) require compiling to production 
 
 ## Installation 📥
 
+### Option 1: One-Click Installer (Recommended)
+
 Run this single line in any PowerShell window to pull down the script components and map them to your system path environment automatically:
 
 ```powershell
 iwr "https://gitlab.com/user4302_Projects/coding/powershell/dev-bg/-/raw/main/install.ps1" | iex
+```
+
+### Option 2: Manual Clone
+
+Clone the repository manually:
+
+```powershell
+git clone https://gitlab.com/user4302_Projects/coding/powershell/dev-bg.git
+cd dev-bg
 ```
 
 The installer will:
@@ -85,11 +97,11 @@ dev-bg/
 
 ## Configuration 🔧
 
-No configuration files required. dev-bg uses PowerShell's native job system and automatically:
+No configuration files required. dev-bg uses PowerShell's native process creation and automatically:
 
-- Names jobs after your project folder
+- Names and tracks background processes after your project folder dynamically using WMI
 - Detects package.json to validate Node projects
-- Manages process lifecycle through PowerShell Jobs
+- Manages process lifecycle through a customized process tracker, allowing servers to persist when you close the terminal
 
 ## Development / Running Locally 🏗️
 
@@ -120,13 +132,17 @@ No build process required. This is a pure PowerShell script project.
 
 Deployment is handled through the install.ps1 script which:
 
-- Downloads the latest script from GitHub
+- Downloads the latest script from GitLab
 - Configures PowerShell profile integration
 - Requires no manual setup
 
 ## Contributing 🤝
 
 Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+For merge requests and discussions:
+
+- Merge Requests: https://gitlab.com/user4302_Projects/coding/powershell/dev-bg/-/merge_requests
 
 ## License 📄
 

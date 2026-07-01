@@ -77,4 +77,6 @@ By contributing, you agree that your contributions will be licensed under the MI
 
 ## Questions?
 
-If you have questions about contributing, please open an issue on GitHub for discussion.
+If you have questions about contributing, please open an issue on GitLab for discussion:
+
+- https://gitlab.com/user4302_Projects/coding/powershell/dev-bg/-/issues

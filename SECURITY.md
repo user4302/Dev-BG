@@ -12,7 +12,7 @@ If you discover a security vulnerability, please report it responsibly.
 
 Instead, please:
 
-1. Open a private issue on GitHub: https://github.com/user4302/dev-bg/issues
+1. Open a private issue on GitLab: https://gitlab.com/user4302_Projects/coding/powershell/dev-bg/-/issues
 2. Use the title "Security: [brief description]"
 3. Include as much detail as possible about the vulnerability
 4. Provide steps to reproduce if applicable
