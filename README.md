@@ -1,6 +1,7 @@
 # dev-bg
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Version](https://img.shields.io/badge/version-1.0.2-blue.svg)](https://gitlab.com/user4302_Projects/coding/powershell/dev-bg/-/releases)
 
 A lightweight, zero-dependency PowerShell background process manager built specifically to daemonize local web development servers without floating terminal clutter on Windows.
 
