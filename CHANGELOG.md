@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Migrated from PowerShell Jobs to native Windows process management for better isolation
+- Replaced Start-Job/Stop-Job with System.Diagnostics.ProcessStartInfo
+- Added WMI-based process detection via command-line matching (devbg_id)
+- Updated process lifecycle management to use taskkill instead of job cmdlets
+- Updated README to reflect process-based architecture
+
 ## [1.0.1] - 2026-07-01
 
 ### Added

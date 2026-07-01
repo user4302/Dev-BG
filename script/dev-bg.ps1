@@ -1,10 +1,3 @@
-<#
-.SYNOPSIS
-    Background Development Process Manager for Windows PowerShell.
-.DESCRIPTION
-    Spins up, tracks, and terminates development servers in the background without terminal clutter.
-#>
-
 function dev-bg {
     [CmdletBinding()]
     param(
@@ -16,6 +9,7 @@ function dev-bg {
         [string]$Target
     )
 
+    # 1. Helper: Resolve Project Context
     function Get-WorkspaceContext {
         param([string]$Target)
         $dir = $pwd.Path
@@ -32,6 +26,24 @@ function dev-bg {
         return @{ Name = $name; Path = $dir }
     }
 
+    # 2. Helper: Locate Hidden Window Processes via Command Line
+    function Get-DevBgProcesses {
+        $processes = Get-CimInstance Win32_Process -Filter "Name = 'powershell.exe' or Name = 'pwsh.exe'" -ErrorAction SilentlyContinue
+        $devBgProcesses = @()
+
+        foreach ($proc in $processes) {
+            if ($proc.CommandLine -match "devbg_id='([^']+)'") {
+                $devBgProcesses += [PSCustomObject]@{
+                    Id       = $proc.ProcessId
+                    Name     = $Matches[1]
+                    Location = "Background Process"
+                    State    = "Running"
+                }
+            }
+        }
+        return $devBgProcesses
+    }
+
     switch ($Action) {
         'start' {
             $context = Get-WorkspaceContext -Target $Target
@@ -43,29 +55,48 @@ function dev-bg {
                 return
             }
 
-            if (Get-Job -Name $name -ErrorAction SilentlyContinue) {
-                Write-Warning "Job '$name' is already running."
+            $activeProcs = Get-DevBgProcesses
+            if ($activeProcs | Where-Object { $_.Name -eq $name }) {
+                Write-Warning "Background environment '$name' is already running."
                 return
             }
 
             Write-Host "Launching background dev server for [$name]..." -ForegroundColor Cyan
-            Start-Job -Name $name -ArgumentList $dir -ScriptBlock {
-                param($targetDir)
-                cd $targetDir
-                npm run dev
+            
+            # Formulating the script payload strictly without inner variable dependencies
+            $psi = New-Object System.Diagnostics.ProcessStartInfo
+            $psi.FileName = if ($PSVersionTable.PSVersion.Major -ge 6) { "pwsh.exe" } else { "powershell.exe" }
+            $psi.Arguments = "-NoExit -Command `" `$global:devbg_id='$name'; npm run dev `""
+            
+            # Using native OS working directory assignment instead of cd commands
+            $psi.WorkingDirectory = $dir
+            $psi.WindowStyle = [System.Diagnostics.ProcessWindowStyle]::Hidden
+            $psi.CreateNoWindow = $true
+
+            [System.Diagnostics.Process]::Start($psi) | Out-Null
+            
+            Start-Sleep -Milliseconds 1200
+            $verifyProcs = Get-DevBgProcesses
+            if ($verifyProcs | Where-Object { $_.Name -eq $name }) {
+                Write-Host "Success: Background server running cleanly as an independent process." -ForegroundColor Green
+            } else {
+                Write-Error "Process initialized but failed to sustain execution. Verify 'npm run dev' manually in this directory."
             }
-            Write-Host "Success: Background server running under job name '$name'." -ForegroundColor Green
         }
 
         'stop' {
             $context = Get-WorkspaceContext -Target $Target
             $name = $context.Name
 
-            if (Get-Job -Name $name -ErrorAction SilentlyContinue) {
-                Write-Host "Halting background execution for job [$name]..." -ForegroundColor Yellow
-                Stop-Job -Name $name
+            $activeProcs = Get-DevBgProcesses
+            $targetProc = $activeProcs | Where-Object { $_.Name -eq $name }
+
+            if ($targetProc) {
+                Write-Host "Halting background execution for [$name]..." -ForegroundColor Yellow
+                taskkill /PID $($targetProc.Id) /T /F | Out-Null
+                Write-Host "Background environment '$name' stopped." -ForegroundColor Green
             } else {
-                Write-Warning "No active process configuration identified for '$name'."
+                Write-Warning "No active background environment identified for '$name'."
             }
         }
 
@@ -73,25 +104,27 @@ function dev-bg {
             $context = Get-WorkspaceContext -Target $Target
             $name = $context.Name
 
-            if (Get-Job -Name $name -ErrorAction SilentlyContinue) {
-                Write-Host "Purging tracking ledger for job [$name]..." -ForegroundColor Red
-                Stop-Job -Name $name -ErrorAction SilentlyContinue
-                Remove-Job -Name $name
-                Write-Host "Job tracking history for '$name' fully scrubbed." -ForegroundColor Green
+            $activeProcs = Get-DevBgProcesses
+            $targetProc = $activeProcs | Where-Object { $_.Name -eq $name }
+
+            if ($targetProc) {
+                Write-Host "Purging environment for [$name]..." -ForegroundColor Red
+                taskkill /PID $($targetProc.Id) /T /F | Out-Null
+                Write-Host "Environment '$name' fully removed from system ledger." -ForegroundColor Green
             } else {
-                Write-Warning "No session execution history records found for '$name'."
+                Write-Warning "No active background environment identified for '$name'."
             }
         }
 
         'list' {
-            $jobs = Get-Job | Where-Object { $_.PSJobTypeName -eq "BackgroundJob" }
-            if (-not $jobs) {
+            $activeProcs = Get-DevBgProcesses
+            if (-not $activeProcs) {
                 Write-Host "No background development servers are currently registered." -ForegroundColor Gray
                 return
             }
             Write-Host "`nActive Background Dev Environments:" -ForegroundColor Cyan
             Write-Host "----------------------------------------------------" -ForegroundColor Cyan
-            $jobs | Format-Table Id, Name, State, HasMoreData, Location
+            $activeProcs | Format-Table Id, Name, State, Location
         }
     }
 }

@@ -21,7 +21,7 @@ Standard process managers on Windows (like PM2) require compiling to production 
 ## Tech Stack / Built With 🛠️
 
 - **PowerShell 5.1+** - Native Windows automation framework
-- **PowerShell Jobs** - Asynchronous background process management
+- **Persistent Processes** - Background processes survive terminal closure
 - **No external dependencies** - Pure PowerShell implementation
 
 ## Prerequisites
@@ -85,11 +85,11 @@ dev-bg/
 
 ## Configuration 🔧
 
-No configuration files required. dev-bg uses PowerShell's native job system and automatically:
+No configuration files required. dev-bg uses PowerShell's native process creation and automatically:
 
-- Names jobs after your project folder
+- Names and tracks background processes after your project folder dynamically using WMI
 - Detects package.json to validate Node projects
-- Manages process lifecycle through PowerShell Jobs
+- Manages process lifecycle through a customized process tracker, allowing servers to persist when you close the terminal
 
 ## Development / Running Locally 🏗️
 
