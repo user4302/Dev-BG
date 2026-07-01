@@ -1,3 +1,10 @@
+<#
+.SYNOPSIS
+    Background Development Process Manager for Windows PowerShell.
+.DESCRIPTION
+    Spins up, tracks, and terminates development servers in the background without terminal clutter.
+#>
+
 function dev-bg {
     [CmdletBinding()]
     param(
@@ -9,7 +16,6 @@ function dev-bg {
         [string]$Target
     )
 
-    # Internal Helper: Scope-limited to this cmdlet wrapper
     function Get-WorkspaceContext {
         param([string]$Target)
         $dir = $pwd.Path
@@ -38,7 +44,7 @@ function dev-bg {
             }
 
             if (Get-Job -Name $name -ErrorAction SilentlyContinue) {
-                Write-Warning "Job '$name' is already registered or running."
+                Write-Warning "Job '$name' is already running."
                 return
             }
 
@@ -48,7 +54,7 @@ function dev-bg {
                 cd $targetDir
                 npm run dev
             }
-            Write-Host "Success: Background server running under job name '$name'." -ForegroundColor DarkGreen
+            Write-Host "Success: Background server running under job name '$name'." -ForegroundColor Green
         }
 
         'stop' {
@@ -68,10 +74,10 @@ function dev-bg {
             $name = $context.Name
 
             if (Get-Job -Name $name -ErrorAction SilentlyContinue) {
-                Write-Host "Purging tracking ledger for job [$name]..." -ForegroundColor DarkRed
+                Write-Host "Purging tracking ledger for job [$name]..." -ForegroundColor Red
                 Stop-Job -Name $name -ErrorAction SilentlyContinue
                 Remove-Job -Name $name
-                Write-Host "Job tracking history for '$name' fully scrubbed." -ForegroundColor DarkGreen
+                Write-Host "Job tracking history for '$name' fully scrubbed." -ForegroundColor Green
             } else {
                 Write-Warning "No session execution history records found for '$name'."
             }
