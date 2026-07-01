@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.0.2] - 2026-07-01
+## [1.1.0] - 2026-07-01
 
 ### Changed
 
@@ -54,6 +54,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Simple CLI interface
 - Global and local workspace management
 
-[Unreleased]: https://gitlab.com/user4302_Projects/coding/powershell/dev-bg/-/compare/v1.0.1...HEAD
+[Unreleased]: https://gitlab.com/user4302_Projects/coding/powershell/dev-bg/-/compare/v1.1.0...HEAD
+[1.1.0]: https://gitlab.com/user4302_Projects/coding/powershell/dev-bg/-/tags/v1.1.0
 [1.0.1]: https://gitlab.com/user4302_Projects/coding/powershell/dev-bg/-/tags/v1.0.1
 [1.0.0]: https://gitlab.com/user4302_Projects/coding/powershell/dev-bg/-/tags/v1.0.0
