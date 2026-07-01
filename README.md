@@ -33,10 +33,21 @@ Standard process managers on Windows (like PM2) require compiling to production 
 
 ## Installation 📥
 
+### Option 1: One-Click Installer (Recommended)
+
 Run this single line in any PowerShell window to pull down the script components and map them to your system path environment automatically:
 
 ```powershell
 iwr "https://gitlab.com/user4302_Projects/coding/powershell/dev-bg/-/raw/main/install.ps1" | iex
+```
+
+### Option 2: Manual Clone
+
+Clone the repository manually:
+
+```powershell
+git clone https://gitlab.com/user4302_Projects/coding/powershell/dev-bg.git
+cd dev-bg
 ```
 
 The installer will:
@@ -120,13 +131,17 @@ No build process required. This is a pure PowerShell script project.
 
 Deployment is handled through the install.ps1 script which:
 
-- Downloads the latest script from GitHub
+- Downloads the latest script from GitLab
 - Configures PowerShell profile integration
 - Requires no manual setup
 
 ## Contributing 🤝
 
 Contributions are welcome! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+
+For merge requests and discussions:
+
+- Merge Requests: https://gitlab.com/user4302_Projects/coding/powershell/dev-bg/-/merge_requests
 
 ## License 📄
 
